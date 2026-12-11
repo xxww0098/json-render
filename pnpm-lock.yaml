@@ -1188,6 +1188,18 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  examples/nsh:
+    dependencies:
+      '@json-render/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@json-render/nsh':
+        specifier: workspace:*
+        version: link:../../packages/nsh
+      zod:
+        specifier: ^4.3.6
+        version: 4.3.6
+
   examples/react-email:
     dependencies:
       '@ai-sdk/gateway':
@@ -2329,6 +2341,16 @@ importers:
       typescript:
         specifier: ^5.4.5
         version: 5.9.3
+
+  packages/nsh:
+    dependencies:
+      '@json-render/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      zod:
+        specifier: ^4.3.6
+        version: 4.3.6
 
   packages/react:
     dependencies:

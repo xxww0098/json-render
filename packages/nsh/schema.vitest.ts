@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { defineCatalog } from "@json-render/core";
+import { z } from "zod";
+import { schema } from "./src/schema";
+
+describe("nsh schema", () => {
+  it("describes catalog components and built-in actions in the prompt", () => {
+    const catalog = defineCatalog(schema, {
+      components: {
+        Card: {
+          props: z.object({ title: z.string() }),
+          slots: ["default"],
+          description: "A card container",
+        },
+      },
+      actions: {
+        save: { description: "Save the form" },
+      },
+    });
+
+    const prompt = catalog.prompt();
+    expect(prompt).toContain("Card");
+    expect(prompt).toContain("save");
+    expect(prompt).toContain("setState");
+    expect(prompt).toContain("validateForm");
+  });
+});

@@ -1,0 +1,8 @@
+{
+  "name": "json-render nsh demo",
+  "id": "dev.jsonrender.nsh.demo",
+  "version": "0.0.1",
+  "build": 1,
+  "entry": "App.tsx",
+  "nsh": ">=0.9.0"
+}

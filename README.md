@@ -9,7 +9,7 @@
 
 json-render is a framework for generative UI. AI generates interfaces from natural language, and json-render renders them from JSON specs constrained to a catalog of components and actions you define. The catalog keeps generated UI predictable and type-safe, with no arbitrary code execution.
 
-json-render does not call a model itself. Generate specs with any AI SDK and stream them into a renderer; SpecStream renders the UI progressively while the model is still responding. The same catalog works across React, Vue, Svelte, Solid, and React Native.
+json-render does not call a model itself. Generate specs with any AI SDK and stream them into a renderer; SpecStream renders the UI progressively while the model is still responding. The same catalog works across React, Vue, Svelte, Solid, React Native, and Native Shell.
 
 ## Installation
 
@@ -32,6 +32,7 @@ Each renderer turns a spec constrained to a catalog into output for one platform
 | `@json-render/vue` | Vue 3 renderer, composables, and providers |
 | `@json-render/svelte` | Svelte 5 renderer with runes-based reactivity |
 | `@json-render/solid` | SolidJS renderer with fine-grained reactive contexts |
+| `@json-render/nsh` | Native Shell renderer. JSON becomes nsh components |
 | `@json-render/shadcn` | 36 prebuilt shadcn/ui components (Radix UI + Tailwind CSS) |
 | `@json-render/shadcn-svelte` | 36 prebuilt shadcn-svelte components (Svelte 5 + Tailwind CSS) |
 | `@json-render/react-three-fiber` | React Three Fiber renderer for 3D scenes, including Gaussian splatting |

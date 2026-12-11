@@ -48,6 +48,9 @@ yarn-error.log*
 # opensrc - source code for packages
 opensrc/
 
+# Native Shell generated types and build output
+.nsh/
+
 # Stripe apps (generated from template + build artifacts)
 examples/stripe-app/*/stripe-app.json
 examples/stripe-app/*/.build

@@ -57,6 +57,28 @@ jobs:
       - name: Check React conformance fixtures
         run: node swift/JSONRender/Tools/conformance/render-fixtures.mjs --check
 
+  nsh:
+    name: Native Shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Native Shell
+        run: curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=v0.9.0 sh
+      - name: Put nsh on PATH
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build core
+        run: pnpm --filter @json-render/core build
+      - name: Test the renderer
+        run: pnpm --filter @json-render/nsh test
+      - name: Test the example
+        run: pnpm --filter example-nsh test
+
   swift:
     name: Swift (Linux, core)
     runs-on: ubuntu-latest
@@ -117,4 +139,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install Native Shell
+        run: curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=v0.9.0 sh
+      - name: Put nsh on PATH
+        run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: pnpm type-check
