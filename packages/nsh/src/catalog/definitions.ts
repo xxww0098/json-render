@@ -538,6 +538,61 @@ export const nshComponentDefinitions = {
     }),
     description: "Hint shown for the text it labels.",
   },
+  Skeleton: {
+    props: z.object({
+      width: z.string().nullable(),
+      height: z.string().nullable(),
+      rounded: z.boolean().nullable(),
+    }),
+    description:
+      "Loading placeholder. width and height are lengths such as 120 or 100%.",
+  },
+  Table: {
+    props: z.object({
+      columns: z.array(z.string()),
+      rows: z.array(z.array(z.string())),
+      caption: z.string().nullable(),
+    }),
+    description:
+      "Data table. columns are header labels. rows is a 2D array of cell strings.",
+    example: {
+      columns: ["Name", "Role"],
+      rows: [
+        ["Alice", "Admin"],
+        ["Bob", "User"],
+      ],
+    },
+  },
+  DropdownMenu: {
+    props: z.object({
+      label: z.string(),
+      items: z.array(z.object({ label: z.string(), value: z.string() })),
+      value: z.string().nullable(),
+    }),
+    events: ["select"],
+    description:
+      "Menu opened from a button. items are { label, value }. Use { $bindState } on value.",
+  },
+  Pagination: {
+    props: z.object({
+      totalPages: z.number(),
+      page: z.number().nullable(),
+    }),
+    events: ["change"],
+    description: "Page navigation. Use { $bindState } on page.",
+  },
+  Carousel: {
+    props: z.object({
+      items: z.array(
+        z.object({
+          title: z.string().nullable(),
+          description: z.string().nullable(),
+        }),
+      ),
+    }),
+    description:
+      "Slides shown one at a time. Each item has a title and a description.",
+  },
   Popover: {
     props: z.object({
       trigger: z.string(),

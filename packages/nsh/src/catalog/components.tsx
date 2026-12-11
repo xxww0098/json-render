@@ -10,10 +10,16 @@ import {
   AlertDialog,
   Avatar,
   Button,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
   Checkbox,
   Dialog,
   Input,
   Link,
+  Menu,
+  MenuItem,
+  Pagination,
   Progress,
   Radio,
   RadioGroup,
@@ -21,6 +27,13 @@ import {
   Slider,
   Switch,
   Tab,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Tabs,
   Tooltip,
 } from "nsh/base";
@@ -53,6 +66,30 @@ function optStr(value: unknown): string | undefined {
 
 function dialogAnimation(value: unknown): "fade" | "none" | "slide" {
   return value === "fade" || value === "none" ? value : "slide";
+}
+
+function length(value: unknown): number | `${number}%` | undefined {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string" || value.length === 0) return undefined;
+  const pixels = /^(\d+(?:\.\d+)?)px$/.exec(value);
+  if (pixels) return Number(pixels[1]);
+  const percent = /^(\d+(?:\.\d+)?)%$/.exec(value);
+  if (!percent) return undefined;
+  return `${Number(percent[1])}%`;
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((item) => str(item)) : [];
+}
+
+function records(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value)
+    ? value.map((item) =>
+        item && typeof item === "object"
+          ? (item as Record<string, unknown>)
+          : {},
+      )
+    : [];
 }
 
 function gap(value: unknown): number {
@@ -276,8 +313,8 @@ export const nshComponents: ComponentRegistry = {
   Grid: (props) => (
     <View
       style={{
-        flexDirection: "row",
-        flexWrap: "wrap",
+        display: "grid",
+        gridTemplateColumns: `repeat(${Math.max(1, num(fields(props).columns, 1))}, minmax(0, 1fr))`,
         gap: gap(fields(props).gap),
       }}
     >
@@ -657,11 +694,147 @@ export const nshComponents: ComponentRegistry = {
       </View>
     );
   },
-  Spinner: (props) => (
-    <Text style={{ color: str(fields(props).color, "#57606a") }}>
-      {str(fields(props).label, "Loading")}
-    </Text>
+  Spinner: (props) => {
+    const sizeName = () => str(fields(props).size, "md");
+    const diameter = () =>
+      sizeName() === "small" || sizeName() === "sm"
+        ? 12
+        : sizeName() === "large" || sizeName() === "lg"
+          ? 28
+          : 18;
+    return (
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+        <View
+          accessibilityLabel="Loading"
+          style={{
+            width: diameter(),
+            height: diameter(),
+            borderRadius: diameter() / 2,
+            borderWidth: 2,
+            borderColor: str(fields(props).color, "#0969da"),
+          }}
+        />
+        <Text>{str(fields(props).label, "Loading")}</Text>
+      </View>
+    );
+  },
+  Skeleton: (props) => (
+    <View
+      accessibilityLabel="Loading"
+      style={{
+        width: length(fields(props).width) ?? 120,
+        height: length(fields(props).height) ?? 16,
+        borderRadius: fields(props).rounded === true ? 999 : 4,
+        backgroundColor: "#eaeef2",
+      }}
+    />
   ),
+  Table: (props) => {
+    const columns = () => stringList(fields(props).columns);
+    const rows = () =>
+      Array.isArray(fields(props).rows)
+        ? (fields(props).rows as unknown[]).map((row) => stringList(row))
+        : [];
+    return (
+      <Table accessibilityLabel={str(fields(props).caption, "Table")}>
+        <If when={str(fields(props).caption)}>
+          <TableCaption>
+            <Text>{str(fields(props).caption)}</Text>
+          </TableCaption>
+        </If>
+        <TableHeader>
+          <TableRow>
+            <Each of={columns()}>
+              {(column) => (
+                <TableHead>
+                  <Text>{column()}</Text>
+                </TableHead>
+              )}
+            </Each>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <Each of={rows()}>
+            {(row) => (
+              <TableRow>
+                <Each of={row()}>
+                  {(cell) => (
+                    <TableCell>
+                      <Text>{cell()}</Text>
+                    </TableCell>
+                  )}
+                </Each>
+              </TableRow>
+            )}
+          </Each>
+        </TableBody>
+      </Table>
+    );
+  },
+  DropdownMenu: (props) => {
+    const [, setValue] = useBoundProp<string>(
+      undefined,
+      () => props.bindings?.value,
+    );
+    const items = () => records(fields(props).items);
+    return (
+      <Menu
+        trigger={
+          <Button>
+            <Text>{str(fields(props).label)}</Text>
+          </Button>
+        }
+      >
+        <Each of={items()}>
+          {(item) => (
+            <MenuItem
+              onSelect={() => {
+                setValue(str(item().value));
+                props.emit("select");
+              }}
+            >
+              <Text>{str(item().label)}</Text>
+            </MenuItem>
+          )}
+        </Each>
+      </Menu>
+    );
+  },
+  Pagination: (props) => {
+    const [, setPage] = useBoundProp<number>(
+      undefined,
+      () => props.bindings?.page,
+    );
+    return (
+      <Pagination
+        page={Math.max(1, num(fields(props).page, 1))}
+        totalPages={Math.max(1, num(fields(props).totalPages, 1))}
+        onChange={(event: { page: number }) => {
+          setPage(event.page);
+          props.emit("change");
+        }}
+      />
+    );
+  },
+  Carousel: (props) => {
+    const items = () => records(fields(props).items);
+    return (
+      <Carousel accessibilityLabel="Carousel">
+        <CarouselContent>
+          <Each of={items()}>
+            {(item) => (
+              <CarouselItem>
+                <View style={{ gap: 4, padding: 8 }}>
+                  <Text>{str(item().title)}</Text>
+                  <Text>{str(item().description)}</Text>
+                </View>
+              </CarouselItem>
+            )}
+          </Each>
+        </CarouselContent>
+      </Carousel>
+    );
+  },
   ProgressBar: (props) => (
     <Progress
       value={Math.max(0, Math.min(100, num(fields(props).progress, 0) * 100))}

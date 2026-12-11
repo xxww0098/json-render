@@ -8,19 +8,14 @@ The package publishes TypeScript source. `nsh` compiles it with the app. Tested 
 
 ## Install
 
-`@json-render/nsh` is not on npm yet. `npm install @json-render/nsh` returns a 404 until this package is published. The source depends on `@json-render/core` with the `workspace:*` protocol. `pnpm pack` rewrites that to `0.24.0` in the tarball, which is what an app outside this repository can install today.
-
-Install Native Shell, pack both packages from a checkout of this branch, then install the tarballs:
+`@json-render/nsh` is not on npm yet, and this fork cannot publish that name: the `@json-render` scope belongs to the upstream project. Install the package from this branch with pnpm, which can take the `packages/nsh` directory of the git repository. `@json-render/core` is a normal `0.24.0` dependency and comes from npm.
 
 ```bash
 curl -fsSL https://nsh.dev/install.sh | sh
-pnpm --filter @json-render/core build
-pnpm --filter @json-render/core pack --pack-destination /tmp
-pnpm --filter @json-render/nsh pack --pack-destination /tmp
-npm install /tmp/json-render-core-0.24.0.tgz /tmp/json-render-nsh-0.24.0.tgz zod
+pnpm add "github:xxww0098/json-render#cursor/nsh-renderer-182b&path:packages/nsh" zod
 ```
 
-`zod` `^4.0.0` is a peer dependency. After publication, the install becomes `npm install @json-render/core @json-render/nsh zod`.
+`zod` `^4.0.0` is a peer dependency. npm cannot install a subdirectory of a git repository, and `npm install github:xxww0098/json-render` installs the monorepo root, whose own dependencies use the `workspace:` protocol. That install fails. After a community package is published, the install can be a single package name.
 
 ## Minimal app
 
@@ -86,7 +81,7 @@ Text and media: `Heading`, `Paragraph`, `Label`, `Text`, `Image`, `Avatar`, `Bad
 
 Controls: `Button`, `Link`, `TextInput`, `Input`, `Textarea`, `SearchBar`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`.
 
-Feedback and overlays: `Spinner`, `ProgressBar`, `Progress`, `Card`, `ListItem`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Modal`, `Tooltip`, `Popover`.
+Feedback and overlays: `Spinner`, `Skeleton`, `ProgressBar`, `Progress`, `Card`, `ListItem`, `Table`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Modal`, `DropdownMenu`, `Pagination`, `Carousel`, `Tooltip`, `Popover`.
 
 Actions in `nshActionHandlers`:
 

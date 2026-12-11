@@ -4,20 +4,17 @@ title: "@json-render/nsh"
 
 Native Shell renderer for json-render. A catalog spec becomes [Native Shell](https://nsh.dev/docs/) views, with data binding, visibility, actions, validation, and SpecStream updates.
 
-`@json-render/nsh` is not published to npm yet. The commands below install it from packed tarballs of this repository.
+`@json-render/nsh` is not published to npm. The `@json-render` scope belongs to the upstream project, so this fork cannot publish that name. pnpm can install the `packages/nsh` directory from this branch. `@json-render/core` at `0.24.0` is installed from npm.
 
 ## Installation
 
-Install [Native Shell](https://nsh.dev/docs/), then pack `@json-render/core` and `@json-render/nsh` from a checkout of this branch:
+Install [Native Shell](https://nsh.dev/docs/), then:
 
 ```bash
-pnpm --filter @json-render/core build
-pnpm --filter @json-render/core pack --pack-destination /tmp
-pnpm --filter @json-render/nsh pack --pack-destination /tmp
-npm install /tmp/json-render-core-0.24.0.tgz /tmp/json-render-nsh-0.24.0.tgz zod
+pnpm add "github:xxww0098/json-render#cursor/nsh-renderer-182b&path:packages/nsh" zod
 ```
 
-`pnpm pack` rewrites the `workspace:*` dependency on `@json-render/core` to `0.24.0`. `zod` `^4.0.0` is a peer dependency. After the package is published, the install is `npm install @json-render/core @json-render/nsh zod`.
+`zod` `^4.0.0` is a peer dependency. npm cannot install one directory of a git repository. `npm install github:xxww0098/json-render` installs the monorepo root, and that root still uses the `workspace:` protocol, so the install fails.
 
 The package publishes TypeScript source. `nsh` compiles it with the app. Tested with nsh 0.9.0.
 
@@ -112,10 +109,12 @@ Two-way fields use `{ "$bindState": "/path" }` on `value` or `checked`. Read a v
     <tr>
       <td>Feedback</td>
       <td>
-        <code>Spinner</code>, <code>ProgressBar</code>, <code>Progress</code>,{" "}
-        <code>Card</code>, <code>ListItem</code>, <code>Tabs</code>,{" "}
-        <code>Accordion</code>, <code>Collapsible</code>, <code>Dialog</code>,{" "}
-        <code>Modal</code>, <code>Tooltip</code>, <code>Popover</code>
+        <code>Spinner</code>, <code>Skeleton</code>, <code>ProgressBar</code>,{" "}
+        <code>Progress</code>, <code>Card</code>, <code>ListItem</code>,{" "}
+        <code>Table</code>, <code>Tabs</code>, <code>Accordion</code>,{" "}
+        <code>Collapsible</code>, <code>Dialog</code>, <code>Modal</code>,{" "}
+        <code>DropdownMenu</code>, <code>Pagination</code>,{" "}
+        <code>Carousel</code>, <code>Tooltip</code>, <code>Popover</code>
       </td>
     </tr>
   </tbody>
@@ -126,7 +125,12 @@ Two-way fields use `{ "$bindState": "/path" }` on `value` or `checked`. Read a v
 Named slots go on the element, not in `props`:
 
 ```json
-{ "type": "Card", "props": {}, "children": [], "slots": { "header": ["title"] } }
+{
+  "type": "Card",
+  "props": {},
+  "children": [],
+  "slots": { "header": ["title"] }
+}
 ```
 
 ## Providers
@@ -149,7 +153,10 @@ Named slots go on the element, not in `props`:
       <td>
         <code>ComponentRegistry</code>
       </td>
-      <td>Components that draw each spec element. Use <code>nshRegistry</code> to start.</td>
+      <td>
+        Components that draw each spec element. Use <code>nshRegistry</code> to
+        start.
+      </td>
     </tr>
     <tr>
       <td>
@@ -158,7 +165,10 @@ Named slots go on the element, not in `props`:
       <td>
         <code>StateStore</code>
       </td>
-      <td>External store. Updates made with its <code>set</code> reach <code>watch</code> listeners.</td>
+      <td>
+        External store. Updates made with its <code>set</code> reach{" "}
+        <code>watch</code> listeners.
+      </td>
     </tr>
     <tr>
       <td>
@@ -167,7 +177,10 @@ Named slots go on the element, not in `props`:
       <td>
         <code>Record&lt;string, unknown&gt;</code>
       </td>
-      <td>State for the store the provider creates when <code>store</code> is omitted.</td>
+      <td>
+        State for the store the provider creates when <code>store</code> is
+        omitted.
+      </td>
     </tr>
     <tr>
       <td>
@@ -176,7 +189,10 @@ Named slots go on the element, not in `props`:
       <td>
         <code>Record&lt;string, Function&gt;</code>
       </td>
-      <td>Custom actions. Spread <code>nshActionHandlers</code> to keep <code>openURL</code> and <code>showAlert</code>.</td>
+      <td>
+        Custom actions. Spread <code>nshActionHandlers</code> to keep{" "}
+        <code>openURL</code> and <code>showAlert</code>.
+      </td>
     </tr>
   </tbody>
 </table>

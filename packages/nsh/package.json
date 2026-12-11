@@ -60,7 +60,7 @@
     "test": "nsh test"
   },
   "dependencies": {
-    "@json-render/core": "workspace:*"
+    "@json-render/core": "0.24.0"
   },
   "devDependencies": {
     "zod": "^4.3.6"
