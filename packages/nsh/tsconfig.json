@@ -6,6 +6,10 @@
     "App.tsx",
     "App.test.tsx",
     "catalog-demo.tsx",
-    "catalog-demo.test.tsx"
+    "catalog-demo.test.tsx",
+    "stream-demo.tsx",
+    "stream-demo.test.tsx",
+    "watch-demo.tsx",
+    "watch-demo.test.tsx"
   ]
 }

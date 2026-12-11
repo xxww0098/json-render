@@ -28,6 +28,21 @@ export interface StateProviderProps {
   children?: JSX.Element;
 }
 
+function pointerChanges(
+  prev: StateModel,
+  next: StateModel,
+): Array<{ path: string; value: unknown }> {
+  const before = flattenToPointers(prev);
+  const after = flattenToPointers(next);
+  const changes: Array<{ path: string; value: unknown }> = [];
+  for (const path of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (before[path] !== after[path]) {
+      changes.push({ path, value: path in after ? after[path] : undefined });
+    }
+  }
+  return changes;
+}
+
 function diffFlat(
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
@@ -70,11 +85,21 @@ export function StateProvider(props: StateProviderProps) {
     for (const listener of changeListeners) listener(changes);
   };
 
+  let providerWrite = false;
   effect(() => {
     const current = store();
-    snapshot.set(current.getSnapshot());
+    let previous = current.getSnapshot();
+    snapshot.set(previous);
     const unsubscribe = current.subscribe(() => {
-      snapshot.set(current.getSnapshot());
+      const next = current.getSnapshot();
+      snapshot.set(next);
+      if (providerWrite) {
+        previous = next;
+        return;
+      }
+      const changes = pointerChanges(previous, next);
+      previous = next;
+      if (changes.length > 0) notifyChanges(changes);
     });
     cleanup(unsubscribe);
   });
@@ -97,7 +122,12 @@ export function StateProvider(props: StateProviderProps) {
     const current = store();
     const prev = current.getSnapshot();
     const prevValue = getByPath(prev, path);
-    current.set(path, value);
+    providerWrite = true;
+    try {
+      current.set(path, value);
+    } finally {
+      providerWrite = false;
+    }
     snapshot.set(current.getSnapshot());
     if (prevValue !== value) {
       const changes = [{ path, value }];
@@ -111,7 +141,12 @@ export function StateProvider(props: StateProviderProps) {
   const update = (updates: Record<string, unknown>) => {
     const current = store();
     const prev = current.getSnapshot();
-    current.update(updates);
+    providerWrite = true;
+    try {
+      current.update(updates);
+    } finally {
+      providerWrite = false;
+    }
     snapshot.set(current.getSnapshot());
     const changes: Array<{ path: string; value: unknown }> = [];
     for (const [path, value] of Object.entries(updates)) {

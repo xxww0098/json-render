@@ -117,7 +117,8 @@ export function useUIStream(options: UseUIStreamOptions): UseUIStreamReturn {
 
   const send = async (prompt: string, context?: Record<string, unknown>) => {
     abortController?.abort();
-    abortController = new AbortController();
+    const controller = new AbortController();
+    abortController = controller;
     isStreaming.set(true);
     error.set(null);
     usage.set(null);
@@ -135,7 +136,7 @@ export function useUIStream(options: UseUIStreamOptions): UseUIStreamReturn {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, context, currentSpec: seed }),
-        signal: abortController.signal,
+        signal: controller.signal,
       });
       if (!response.ok) {
         let message = `HTTP error: ${response.status}`;
@@ -153,27 +154,42 @@ export function useUIStream(options: UseUIStreamOptions): UseUIStreamReturn {
       const reader = response.body?.getReader();
       if (!reader) throw new Error("No response body");
       const decoder = new TextDecoder();
+      let buffer = "";
+      const takeUsage = (chunk: string) => {
+        buffer += chunk;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const nextUsage = readUsage(line);
+          if (nextUsage) usage.set(nextUsage);
+        }
+      };
       while (true) {
+        if (controller.signal.aborted) return;
         const { done, value } = await reader.read();
         if (done) break;
         const text = decoder.decode(value, { stream: true });
         compiler.push(text);
-        for (const line of text.split("\n")) {
-          const nextUsage = readUsage(line);
-          if (nextUsage) usage.set(nextUsage);
-        }
+        takeUsage(text);
         spec.set(cloneSpec(compiler.getResult() as Spec));
       }
+      if (buffer.trim()) {
+        const nextUsage = readUsage(buffer);
+        if (nextUsage) usage.set(nextUsage);
+      }
+      if (controller.signal.aborted) return;
       compiler.push("\n");
       spec.set(cloneSpec(compiler.getResult() as Spec));
       options.onComplete?.(compiler.getResult() as Spec);
     } catch (err) {
-      if ((err as Error).name === "AbortError") return;
+      if (controller.signal.aborted || (err as Error).name === "AbortError") {
+        return;
+      }
       const resolved = err instanceof Error ? err : new Error(String(err));
       error.set(resolved);
       options.onError?.(resolved);
     } finally {
-      isStreaming.set(false);
+      if (abortController === controller) isStreaming.set(false);
     }
   };
 

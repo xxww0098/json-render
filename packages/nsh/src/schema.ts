@@ -15,6 +15,7 @@ export const schema = defineSchema(
           type: s.ref("catalog.components"),
           props: s.propsOf("catalog.components"),
           children: s.array(s.string()),
+          slots: { ...s.record(s.array(s.string())), ...s.optional() },
           on: { ...s.any(), ...s.optional() },
           visible: { ...s.any(), ...s.optional() },
           repeat: { ...s.any(), ...s.optional() },

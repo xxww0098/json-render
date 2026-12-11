@@ -8,14 +8,19 @@ The package publishes TypeScript source. `nsh` compiles it with the app. Tested 
 
 ## Install
 
-Install Native Shell, then the packages in the app directory:
+`@json-render/nsh` is not on npm yet. `npm install @json-render/nsh` returns a 404 until this package is published. The source depends on `@json-render/core` with the `workspace:*` protocol. `pnpm pack` rewrites that to `0.24.0` in the tarball, which is what an app outside this repository can install today.
+
+Install Native Shell, pack both packages from a checkout of this branch, then install the tarballs:
 
 ```bash
 curl -fsSL https://nsh.dev/install.sh | sh
-npm install @json-render/core @json-render/nsh zod
+pnpm --filter @json-render/core build
+pnpm --filter @json-render/core pack --pack-destination /tmp
+pnpm --filter @json-render/nsh pack --pack-destination /tmp
+npm install /tmp/json-render-core-0.24.0.tgz /tmp/json-render-nsh-0.24.0.tgz zod
 ```
 
-`zod` `^4.0.0` is a peer dependency. `@json-render/core` is a normal dependency of this package.
+`zod` `^4.0.0` is a peer dependency. After publication, the install becomes `npm install @json-render/core @json-render/nsh zod`.
 
 ## Minimal app
 

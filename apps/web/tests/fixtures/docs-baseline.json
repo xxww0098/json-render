@@ -1870,6 +1870,38 @@
       ]
     },
     {
+      "path": "/docs/api/nsh",
+      "file": "content/docs/api/nsh.mdx",
+      "title": "@json-render/nsh",
+      "metadataTitle": "@json-render/nsh API | json-render",
+      "prefix": "import { pageMetadata } from \"@/lib/page-metadata\"\nexport const metadata = pageMetadata(\"docs/api/nsh\")\n\n# @json-render/nsh\n",
+      "sourceSha256": "49260e24fd866c49111aa0adfd27fad473c4e9beff2ddb066e35fba6a1e2ef28",
+      "bodySha256": "874f29dab29ac9da0f947d71ec25a60269d4b398d1d7c0b796eacb34750a7f0a",
+      "markdownSha256": "01a4c565f8f8f75037418cbf08289bc04e85e30c4235e0bed377e67180f135d4",
+      "headings": [
+        {
+          "title": "Installation",
+          "id": "installation"
+        },
+        {
+          "title": "Minimal app",
+          "id": "minimal-app"
+        },
+        {
+          "title": "Catalog",
+          "id": "catalog"
+        },
+        {
+          "title": "Providers",
+          "id": "providers"
+        },
+        {
+          "title": "Streaming",
+          "id": "streaming"
+        }
+      ]
+    },
+    {
       "path": "/docs/api/svelte",
       "file": "content/docs/api/svelte.mdx",
       "title": "@json-render/svelte",

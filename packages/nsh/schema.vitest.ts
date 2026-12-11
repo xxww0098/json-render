@@ -10,7 +10,7 @@ describe("nsh schema", () => {
       components: {
         Card: {
           props: z.object({ title: z.string() }),
-          slots: ["default"],
+          slots: ["default", "header"],
           description: "A card container",
         },
       },
@@ -21,7 +21,9 @@ describe("nsh schema", () => {
 
     const prompt = catalog.prompt();
     expect(prompt).toContain("Card");
+    expect(prompt).toContain("slots: header");
     expect(prompt).toContain("save");
+    expect(JSON.stringify(catalog.jsonSchema())).toContain("slots");
     expect(prompt).toContain("setState");
     expect(prompt).toContain("validateForm");
   });

@@ -50,6 +50,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "docs/api/tanstack-start": "@json-render/tanstack-start API",
   "docs/api/vue": "@json-render/vue API",
   "docs/api/solid": "@json-render/solid API",
+  "docs/api/nsh": "@json-render/nsh API",
   "docs/api/react-pdf": "@json-render/react-pdf API",
   "docs/api/react-email": "@json-render/react-email API",
   "docs/api/chat": "@json-render/chat API",
