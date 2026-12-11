@@ -1,0 +1,13 @@
+{
+  "name": "nsh-json-render",
+  "id": "dev.nsh.jsonrender",
+  "version": "0.24.0",
+  "build": 1,
+  "entry": "App.tsx",
+  "nsh": ">=0.9.0",
+  "capabilities": {
+    "network": {
+      "hosts": ["example.test"]
+    }
+  }
+}

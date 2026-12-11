@@ -1,0 +1,17 @@
+{
+  "extends": "./.nsh/tsconfig.json",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "App.tsx",
+    "App.test.tsx",
+    "catalog-demo.tsx",
+    "catalog-demo.test.tsx",
+    "catalog-extra.tsx",
+    "catalog-extra.test.tsx",
+    "stream-demo.tsx",
+    "stream-demo.test.tsx",
+    "watch-demo.tsx",
+    "watch-demo.test.tsx"
+  ]
+}

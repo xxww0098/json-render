@@ -1,0 +1,66 @@
+{
+  "name": "nsh-json-render",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Native Shell renderer for json-render. JSON becomes nsh components.",
+  "keywords": [
+    "json",
+    "ui",
+    "nsh",
+    "native-shell",
+    "ai",
+    "generative-ui",
+    "llm",
+    "renderer",
+    "streaming",
+    "components"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xxww0098/json-render.git"
+  },
+  "homepage": "https://github.com/xxww0098/json-render/tree/standalone/nsh-json-render",
+  "packageManager": "pnpm@10.33.4",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./schema": {
+      "types": "./src/schema.ts",
+      "import": "./src/schema.ts",
+      "default": "./src/schema.ts"
+    },
+    "./catalog": {
+      "types": "./src/catalog/index.ts",
+      "import": "./src/catalog/index.ts",
+      "default": "./src/catalog/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "!src/.nsh/**",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node -e \"console.log('nsh-json-render publishes TSX source; nsh compiles it in the app')\"",
+    "check-types": "nsh check",
+    "typecheck": "nsh check",
+    "test": "nsh test",
+    "test:web": "nsh test --target web"
+  },
+  "dependencies": {
+    "@json-render/core": "0.24.0",
+    "zod": "^4.3.6"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  }
+}

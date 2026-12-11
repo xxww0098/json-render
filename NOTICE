@@ -1,0 +1,10 @@
+nsh-json-render
+Copyright 2025 Vercel, Inc. and contributors
+
+This package is derived from the Native Shell renderer developed against
+vercel-labs/json-render (https://github.com/vercel-labs/json-render),
+which is licensed under the Apache License, Version 2.0.
+
+The original work is Copyright 2025 Vercel, Inc. See LICENSE for the
+Apache License, Version 2.0 terms. This community package keeps that
+license and is distributed under the same terms.
