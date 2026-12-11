@@ -98,6 +98,7 @@ export function StateProvider(props: StateProviderProps) {
     const prev = current.getSnapshot();
     const prevValue = getByPath(prev, path);
     current.set(path, value);
+    snapshot.set(current.getSnapshot());
     if (prevValue !== value) {
       const changes = [{ path, value }];
       notifyChanges(changes);
@@ -111,6 +112,7 @@ export function StateProvider(props: StateProviderProps) {
     const current = store();
     const prev = current.getSnapshot();
     current.update(updates);
+    snapshot.set(current.getSnapshot());
     const changes: Array<{ path: string; value: unknown }> = [];
     for (const [path, value] of Object.entries(updates)) {
       if (getByPath(prev, path) !== value) changes.push({ path, value });

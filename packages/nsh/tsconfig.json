@@ -5,6 +5,7 @@
     "src/**/*.tsx",
     "App.tsx",
     "App.test.tsx",
-    "schema.vitest.ts"
+    "catalog-demo.tsx",
+    "catalog-demo.test.tsx"
   ]
 }

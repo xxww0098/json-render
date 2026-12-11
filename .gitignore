@@ -48,8 +48,11 @@ yarn-error.log*
 # opensrc - source code for packages
 opensrc/
 
-# Native Shell generated types and build output
-.nsh/
+# Native Shell generated types and build output.
+# Keep the package stub tsconfig so Vitest can parse `extends` before `nsh check`.
+**/.nsh/*
+!**/.nsh/tsconfig.json
+examples/**/.nsh/**
 
 # Stripe apps (generated from template + build artifacts)
 examples/stripe-app/*/stripe-app.json

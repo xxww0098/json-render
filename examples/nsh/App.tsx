@@ -5,7 +5,7 @@ import {
   Renderer,
   createStreamingSpec,
 } from "@json-render/nsh";
-import { registry } from "./registry";
+import { nshActionHandlers, nshRegistry } from "@json-render/nsh/catalog";
 import { initialState, spec } from "./spec";
 
 const streamLines = [
@@ -28,9 +28,10 @@ function App() {
   return (
     <View style={{ flex: 1, gap: 8 }}>
       <JSONUIProvider
-        registry={registry}
+        registry={nshRegistry}
         store={store}
         handlers={{
+          ...nshActionHandlers,
           addTodo: () => {
             const draft = String(store.get("/draft") ?? "").trim();
             if (!draft) return;
@@ -51,7 +52,7 @@ function App() {
           },
         }}
       >
-        <Renderer spec={spec} registry={registry} />
+        <Renderer spec={spec} registry={nshRegistry} />
       </JSONUIProvider>
       <View
         role="button"
@@ -64,8 +65,8 @@ function App() {
       >
         <Text>Stream</Text>
       </View>
-      <JSONUIProvider registry={registry} initialState={{}}>
-        <Renderer spec={stream.spec()} registry={registry} loading />
+      <JSONUIProvider registry={nshRegistry} initialState={{}}>
+        <Renderer spec={stream.spec()} registry={nshRegistry} loading />
       </JSONUIProvider>
     </View>
   );

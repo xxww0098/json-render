@@ -40,11 +40,17 @@
       "types": "./src/schema.ts",
       "import": "./src/schema.ts",
       "default": "./src/schema.ts"
+    },
+    "./catalog": {
+      "types": "./src/catalog/index.ts",
+      "import": "./src/catalog/index.ts",
+      "default": "./src/catalog/index.ts"
     }
   },
   "files": [
     "src",
     "!src/**/*.test.ts",
+    "!src/.nsh/**",
     "README.md"
   ],
   "scripts": {

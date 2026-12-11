@@ -1,128 +1,62 @@
 # @json-render/nsh
 
-Native Shell renderer for json-render. Turn JSON specs into [Native Shell](https://nsh.dev/docs/) components with data binding, visibility, actions, validation, and SpecStream updates.
+Native Shell renderer for json-render. A spec constrained by a catalog becomes [Native Shell](https://nsh.dev/docs/) views, with data binding, visibility, actions, validation, and SpecStream updates.
 
-The package uses `@json-render/core` for catalogs, prop resolution, visibility, actions, and streaming. Native Shell's reactivity is the same shape as Solid: a component function runs once, and JSX that reads a prop or signal updates on its own.
+`@json-render/nsh/catalog` is a ready-made set of components. An nsh app can render a spec without writing those components. The definitions follow the React Native standard catalog, and they also include the shadcn components Native Shell can draw (card, stack, input, select, tabs, dialog, and the rest listed below).
 
-## Installation
+The package publishes TypeScript source. `nsh` compiles it with the app. Tested with nsh 0.9.0.
 
-Install Native Shell, then the packages:
+## Install
+
+Install Native Shell, then the packages in the app directory:
 
 ```bash
 curl -fsSL https://nsh.dev/install.sh | sh
 npm install @json-render/core @json-render/nsh zod
 ```
 
-`zod` `^4.0.0` is a peer dependency. This package publishes TypeScript source. The `nsh` compiler compiles it with your app, so there is no `dist` build.
+`zod` `^4.0.0` is a peer dependency. `@json-render/core` is a normal dependency of this package.
 
-Tested with nsh 0.9.0. `nsh.json` can require `">=0.9.0"`.
+## Minimal app
 
-## Quick start
-
-### 1. Create a catalog
-
-```typescript
-import { defineCatalog } from "@json-render/core";
-import { schema } from "@json-render/nsh/schema";
-import { z } from "zod";
-
-export const catalog = defineCatalog(schema, {
-  components: {
-    Card: {
-      props: z.object({
-        title: z.string(),
-      }),
-      slots: ["default"],
-      description: "A card container",
-    },
-    Button: {
-      props: z.object({
-        label: z.string(),
-      }),
-      description: "A pressable label that emits press",
-    },
-    Field: {
-      props: z.object({
-        value: z.string(),
-        label: z.string(),
-        placeholder: z.string(),
-      }),
-      description: "Text field with optional state binding",
-    },
-  },
-  actions: {
-    submit: { description: "Submit the form" },
-  },
-});
-```
-
-### 2. Define components
-
-Read changing values in JSX. Native Shell runs the component once, so `function Field({ value })` keeps the first `value`.
-
-`useBoundProp` returns the value it was given and a setter. Pass a function as the path when the path can change (`$bindItem` on a row that stays mounted).
+`App.tsx`:
 
 ```tsx
-import { Input, Text, View } from "nsh";
-import { defineRegistry, useBoundProp } from "@json-render/nsh";
-import { catalog } from "./catalog";
-
-export const { registry } = defineRegistry(catalog, {
-  components: {
-    Card: (props) => (
-      <View style={{ gap: 8, padding: 12 }}>
-        <Text>{String(props.props.title ?? "")}</Text>
-        {props.children}
-      </View>
-    ),
-    Button: (props) => (
-      <View role="button" onPress={() => props.emit("press")}>
-        <Text>{String(props.props.label ?? "")}</Text>
-      </View>
-    ),
-    Field: (props) => {
-      const [, setValue] = useBoundProp<string>(
-        undefined,
-        () => props.bindings?.value,
-      );
-      return (
-        <View style={{ gap: 4 }}>
-          <Text>{String(props.props.label ?? "")}</Text>
-          <Input
-            value={String(props.props.value ?? "")}
-            placeholder={String(props.props.placeholder ?? "")}
-            onChange={(event) => setValue(event.value)}
-          />
-        </View>
-      );
-    },
-  },
-  actions: {
-    submit: async () => {},
-  },
-});
-```
-
-`Input` is `nsh/base`'s text field. Its `onChange` event is `{ value: string }`.
-
-Named slots are on `props.slots`. Put default children in `props.children`, and `header` or `footer` in `props.slots.header` and `props.slots.footer`.
-
-### 3. Render a spec
-
-```tsx
-import { mount, View } from "nsh";
+import { View, mount } from "nsh";
 import { JSONUIProvider, Renderer, type Spec } from "@json-render/nsh";
-import { registry } from "./registry";
+import { nshActionHandlers, nshRegistry } from "@json-render/nsh/catalog";
 
-function App(props: { spec: Spec | null }) {
+const spec: Spec = {
+  root: "page",
+  elements: {
+    page: {
+      type: "Column",
+      props: { gap: 12, padding: 16 },
+      children: ["title", "save"],
+    },
+    title: {
+      type: "Heading",
+      props: { text: "Hello", level: "h1" },
+      children: [],
+    },
+    save: {
+      type: "Button",
+      props: { label: "Save", variant: "primary" },
+      children: [],
+      on: { press: { action: "showAlert", params: { title: "Saved" } } },
+    },
+  },
+};
+
+function App() {
   return (
     <View style={{ flex: 1 }}>
       <JSONUIProvider
-        registry={registry}
-        initialState={{ form: { name: "" } }}
-        handlers={{ submit: () => console.log("submit") }}
+        registry={nshRegistry}
+        initialState={{}}
+        handlers={nshActionHandlers}
       >
-        <Renderer spec={props.spec} registry={registry} />
+        <Renderer spec={spec} registry={nshRegistry} />
       </JSONUIProvider>
     </View>
   );
@@ -131,90 +65,86 @@ function App(props: { spec: Spec | null }) {
 mount(App);
 ```
 
-`examples/nsh` is a small app that renders a spec, binds an input, repeats a list, toggles visibility, and applies a SpecStream patch.
+`nsh.json` can require `">=0.9.0"`. Run it with `nsh run` and test it with `nsh test`.
 
-## Spec format
+`examples/nsh` in this repository is that pattern: a todo list, a bound field, visibility, and a SpecStream update, all drawn by `nshRegistry`.
 
-The spec is the flat element map used by the React, Vue, and Solid renderers:
+Two-way fields use `{ "$bindState": "/path" }` or `{ "$bindItem": "field" }` on `value` or `checked`. Read the value back with `{ "$state": "/path" }` or `{ "$template": "Hello ${/path}" }`.
 
-```typescript
-interface Spec {
-  root: string;
-  elements: Record<string, UIElement>;
-  state?: Record<string, unknown>;
-}
+## Catalog
 
-interface UIElement {
-  type: string;
-  props: Record<string, unknown>;
-  children?: string[];
-  slots?: Record<string, string[]>;
-  visible?: VisibilityCondition;
-  repeat?: { statePath: string | { $item: string }; key?: string };
-  on?: Record<string, ActionBinding | ActionBinding[]>;
-  watch?: Record<string, ActionBinding | ActionBinding[]>;
-}
+These components are in `nshRegistry` and `nshComponentDefinitions`.
+
+Layout: `Container`, `Row`, `Column`, `Stack`, `Grid`, `ScrollContainer`, `SafeArea`, `Spacer`, `Pressable`, `Divider`, `Separator`.
+
+Text and media: `Heading`, `Paragraph`, `Label`, `Text`, `Image`, `Avatar`, `Badge`, `Chip`, `Alert`.
+
+Controls: `Button`, `Link`, `TextInput`, `Input`, `Textarea`, `SearchBar`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`.
+
+Feedback and overlays: `Spinner`, `ProgressBar`, `Progress`, `Card`, `ListItem`, `Tabs`, `Accordion`, `Collapsible`, `Dialog`, `Modal`, `Tooltip`, `Popover`.
+
+Actions in `nshActionHandlers`:
+
+- `openURL` opens `params.url` with the system handler.
+- `showAlert` shows the platform alert. `title` and `message` are the copy.
+
+`setState`, `pushState`, `removeState`, and `validateForm` come from the renderer. Pass `handlers={{ ...nshActionHandlers, save: () => {} }}` to add your own.
+
+`defineNshCatalog()` returns the catalog for `catalog.prompt()` when a model generates specs. `standardComponentDefinitions` is the React Native subset of the same definitions.
+
+## Your own components
+
+Read props in JSX. Native Shell runs a component function once, so a destructured parameter does not update.
+
+```tsx
+import { Text } from "nsh";
+import { defineCatalog } from "@json-render/core";
+import { defineRegistry } from "@json-render/nsh";
+import { schema } from "@json-render/nsh/schema";
+import { nshComponentDefinitions, nshRegistry } from "@json-render/nsh/catalog";
+import { z } from "zod";
+
+const { registry: extra } = defineRegistry(
+  defineCatalog(schema, {
+    components: {
+      Note: {
+        props: z.object({ text: z.string() }),
+        description: "A note",
+      },
+    },
+    actions: {},
+  }),
+  {
+    components: {
+      Note: (props) => <Text>{String(props.props.text ?? "")}</Text>,
+    },
+  },
+);
+
+const registry = { ...nshRegistry, ...extra };
 ```
 
-Prop values can be `$state`, `$item`, `$index`, `$bindState`, `$bindItem`, `$cond`, `$computed`, and `$template`. The renderer resolves them from the state model and the current repeat item.
-
-## Providers
-
-| Provider              | Purpose                                         |
-| --------------------- | ----------------------------------------------- |
-| `StateProvider`       | State model and JSON Pointer read/write         |
-| `ActionProvider`      | Action dispatch, loading, and confirmation      |
-| `VisibilityProvider`  | Visibility conditions from the current state    |
-| `ValidationProvider`  | Field and form validation                       |
-| `RepeatScopeProvider` | Repeat context (`$item`, `$index`, `$bindItem`) |
-| `JSONUIProvider`      | Those providers in one tree                     |
-
-Pass a `StateStore` from `createStateStore` to `StateProvider` or `JSONUIProvider` to own the store yourself. `initialState` and `onStateChange` apply only when `store` is omitted.
-
-## Built-in actions
-
-`ActionProvider` handles these actions from the schema:
-
-- `setState`
-- `pushState`
-- `removeState`
-- `validateForm`
-
-`setState`, `pushState`, and `removeState` write the state model. `pushState` resolves `$state` and `$id` inside `value`. `validateForm` runs registered field checks and writes `{ valid, errors }` to `/formValidation` unless `statePath` says otherwise.
-
-Register a field with `useFieldValidation(path, config)` inside the component that edits it.
-
-A binding with `confirm` shows `ConfirmDialog` until the user presses the confirm or cancel label.
-
-## Events
-
-`emit("press")` runs the element's `on.press` binding. `on("press")` returns `{ emit, bound, shouldPreventDefault }`. Call `on` from the event handler if you need that metadata for the current spec. A call in the component body keeps the first result.
-
-`watch` runs its actions when the named state paths change.
+For a model prompt that includes both sets, pass `{ ...nshComponentDefinitions, Note: { ... } }` to `defineCatalog`. `useBoundProp` from `@json-render/nsh` writes a `$bindState` or `$bindItem` path. Pass a function as the path when it can change, such as `$bindItem` on a row that stays mounted.
 
 ## Streaming
-
-`createStreamingSpec` compiles SpecStream JSONL into a signal:
 
 ```tsx
 import { createStreamingSpec } from "@json-render/nsh";
 
 const stream = createStreamingSpec();
-stream.push('{"op":"add","path":"/root","value":"card"}\n');
+stream.push('{"op":"add","path":"/root","value":"page"}\n');
 ```
 
-Pass `spec={stream.spec()}` to `Renderer`. Each push clones the compiled spec, so a later patch does not mutate the tree already on screen.
+Pass `spec={stream.spec()}` to `Renderer`. `useUIStream({ api })` POSTs a prompt and pushes the SpecStream JSONL response the same way.
 
-`useUIStream({ api })` POSTs `{ prompt, context, currentSpec }` and pushes the response body through the same compiler. Read `spec`, `isStreaming`, `error`, and `usage` in JSX. `send(prompt)` starts a request and aborts the previous one.
+## Limits
 
-## Runtime limits
+Checked on nsh 0.9.0, headless, on Linux. macOS, Windows, iOS, Android, and the web target were not run.
 
-These were checked on nsh 0.9.0, headless, on Linux. macOS, Windows, iOS, Android, and the web target were not run.
-
-- Native Shell does not provide `structuredClone`. `@json-render/core` uses it in the experimental compose helpers, which this renderer does not call. Do not import those helpers from an nsh app.
-- Native Shell does not provide `Intl.PluralRules`. `$pluralize` from `@json-render/directives` will throw.
+- Native Shell has no `structuredClone`. Do not import `@json-render/core`'s experimental compose helpers from an nsh app.
+- Native Shell has no `Intl.PluralRules`, so `$pluralize` is not usable.
 - Release builds of Native Shell remove `eval`. This package does not call `eval`.
-- There is no server renderer and no DOM devtools picker. `data-jr-key` is a DOM hook, and Native Shell has no DOM.
+- There is no server renderer and no DOM devtools picker.
 
 ## License
 

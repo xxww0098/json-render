@@ -10,6 +10,7 @@ test("renders a spec with binding, visibility, repeat, and streaming", async () 
   expect(app.texts()).toContain("todo:Read the spec");
 
   await app.type("New todo", "Ship");
+  expect(app.texts()).toContain("draft:Ship");
   await app.press("Add");
   expect(app.texts()).toContain("todo:Ship");
 

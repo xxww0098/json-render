@@ -5,7 +5,7 @@ description: Native Shell renderer for json-render. Use when building @json-rend
 
 # @json-render/nsh
 
-`@json-render/nsh` renders json-render specs as Native Shell components. It uses `@json-render/core` for catalogs, prop expressions, visibility, actions, validation, and SpecStream. Native Shell runs each component once, then updates the JSX expressions that read signals or props.
+`@json-render/nsh` renders json-render specs as Native Shell components. `@json-render/nsh/catalog` exports `nshRegistry`, `nshActionHandlers`, and `defineNshCatalog()` so an app can render a spec without writing the components. The definitions follow the React Native standard catalog and add the shadcn components Native Shell can draw. Native Shell runs each component once, then updates the JSX expressions that read signals or props.
 
 ## Quick start
 
