@@ -18,6 +18,7 @@
     "vue",
     "svelte",
     "solid",
+    "nsh",
     "react-three-fiber",
     "directives",
     "codegen",

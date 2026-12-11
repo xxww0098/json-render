@@ -12,7 +12,11 @@ export default defineConfig({
       hot: false,
       compilerOptions: { runes: true },
       // Also transform bits-ui and vaul-svelte .svelte files so getContext works in tests
-      include: ["**/*.svelte", "**/bits-ui/**/*.svelte", "**/vaul-svelte/**/*.svelte"],
+      include: [
+        "**/*.svelte",
+        "**/bits-ui/**/*.svelte",
+        "**/vaul-svelte/**/*.svelte",
+      ],
     }),
     solid({
       // Only transform files in the solid package to avoid interfering with React JSX
@@ -39,6 +43,15 @@ export default defineConfig({
       "packages/**/*.test.tsx",
       "apps/web/lib/jev/**/*.test.ts",
       "apps/web/lib/use-playground-stream.test.ts",
+      "packages/nsh/schema.vitest.ts",
+    ],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/cypress/**",
+      "**/.{idea,git,cache,output,temp}/**",
+      "**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*",
+      "packages/nsh/**/*.test.tsx",
     ],
     server: {
       deps: {

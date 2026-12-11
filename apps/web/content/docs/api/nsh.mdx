@@ -1,0 +1,213 @@
+---
+title: "@json-render/nsh"
+---
+
+Native Shell renderer for json-render. A catalog spec becomes [Native Shell](https://nsh.dev/docs/) views, with data binding, visibility, actions, validation, and SpecStream updates.
+
+`@json-render/nsh` is not published to npm. The `@json-render` scope belongs to the upstream project, so this fork cannot publish that name. pnpm can install the `packages/nsh` directory from this branch. `@json-render/core` at `0.24.0` is installed from npm.
+
+## Installation
+
+Install [Native Shell](https://nsh.dev/docs/), then:
+
+```bash
+pnpm add "github:xxww0098/json-render#cursor/nsh-renderer-182b&path:packages/nsh" zod
+```
+
+`zod` `^4.0.0` is a peer dependency. npm cannot install one directory of a git repository. `npm install github:xxww0098/json-render` installs the monorepo root, and that root still uses the `workspace:` protocol, so the install fails.
+
+The package publishes TypeScript source. `nsh` compiles it with the app. Tested with nsh 0.9.0.
+
+## Minimal app
+
+```tsx
+import { View, mount } from "nsh";
+import { JSONUIProvider, Renderer, type Spec } from "@json-render/nsh";
+import { nshActionHandlers, nshRegistry } from "@json-render/nsh/catalog";
+
+const spec: Spec = {
+  root: "page",
+  elements: {
+    page: {
+      type: "Column",
+      props: { gap: 12, padding: 16 },
+      children: ["title", "save"],
+    },
+    title: {
+      type: "Heading",
+      props: { text: "Hello", level: "h1" },
+      children: [],
+    },
+    save: {
+      type: "Button",
+      props: { label: "Save", variant: "primary" },
+      children: [],
+      on: {
+        press: { action: "showAlert", params: { title: "Saved" } },
+      },
+    },
+  },
+};
+
+function App() {
+  return (
+    <View style={{ flex: 1 }}>
+      <JSONUIProvider
+        registry={nshRegistry}
+        initialState={{}}
+        handlers={nshActionHandlers}
+      >
+        <Renderer spec={spec} registry={nshRegistry} />
+      </JSONUIProvider>
+    </View>
+  );
+}
+
+mount(App);
+```
+
+Two-way fields use `{ "$bindState": "/path" }` on `value` or `checked`. Read a value back with `{ "$state": "/path" }` or `{ "$template": "Hello ${/path}" }`.
+
+## Catalog
+
+`nshRegistry` draws the React Native standard components and the shadcn components that map onto nsh or `nsh/base`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Group</th>
+      <th>Components</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Layout</td>
+      <td>
+        <code>Container</code>, <code>Row</code>, <code>Column</code>,{" "}
+        <code>Stack</code>, <code>Grid</code>, <code>ScrollContainer</code>,{" "}
+        <code>SafeArea</code>, <code>Spacer</code>, <code>Pressable</code>,{" "}
+        <code>Divider</code>, <code>Separator</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Text and media</td>
+      <td>
+        <code>Heading</code>, <code>Paragraph</code>, <code>Label</code>,{" "}
+        <code>Text</code>, <code>Image</code>, <code>Avatar</code>,{" "}
+        <code>Badge</code>, <code>Chip</code>, <code>Alert</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Controls</td>
+      <td>
+        <code>Button</code>, <code>Link</code>, <code>TextInput</code>,{" "}
+        <code>Input</code>, <code>Textarea</code>, <code>SearchBar</code>,{" "}
+        <code>Select</code>, <code>Checkbox</code>, <code>Radio</code>,{" "}
+        <code>Switch</code>, <code>Slider</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Feedback</td>
+      <td>
+        <code>Spinner</code>, <code>Skeleton</code>, <code>ProgressBar</code>,{" "}
+        <code>Progress</code>, <code>Card</code>, <code>ListItem</code>,{" "}
+        <code>Table</code>, <code>Tabs</code>, <code>Accordion</code>,{" "}
+        <code>Collapsible</code>, <code>Dialog</code>, <code>Modal</code>,{" "}
+        <code>DropdownMenu</code>, <code>Pagination</code>,{" "}
+        <code>Carousel</code>, <code>Tooltip</code>, <code>Popover</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+`nshActionHandlers` provides `openURL` and `showAlert`. `setState`, `pushState`, `removeState`, and `validateForm` come from the renderer. `defineNshCatalog()` returns the catalog for `catalog.prompt()`.
+
+Named slots go on the element, not in `props`:
+
+```json
+{
+  "type": "Card",
+  "props": {},
+  "children": [],
+  "slots": { "header": ["title"] }
+}
+```
+
+## Providers
+
+`JSONUIProvider` mounts state, visibility, validation, and actions. Pass `registry`, and either `store` or `initialState`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>registry</code>
+      </td>
+      <td>
+        <code>ComponentRegistry</code>
+      </td>
+      <td>
+        Components that draw each spec element. Use <code>nshRegistry</code> to
+        start.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>store</code>
+      </td>
+      <td>
+        <code>StateStore</code>
+      </td>
+      <td>
+        External store. Updates made with its <code>set</code> reach{" "}
+        <code>watch</code> listeners.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>initialState</code>
+      </td>
+      <td>
+        <code>Record&lt;string, unknown&gt;</code>
+      </td>
+      <td>
+        State for the store the provider creates when <code>store</code> is
+        omitted.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>handlers</code>
+      </td>
+      <td>
+        <code>Record&lt;string, Function&gt;</code>
+      </td>
+      <td>
+        Custom actions. Spread <code>nshActionHandlers</code> to keep{" "}
+        <code>openURL</code> and <code>showAlert</code>.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+`Renderer` takes `spec` and `registry`. Pass `loading` while a stream has no root yet.
+
+## Streaming
+
+`createStreamingSpec()` returns a spec signal. `push` accepts SpecStream JSONL. `useUIStream({ api })` POSTs a prompt and applies the JSONL response. A later `send` aborts the previous request and stays in the streaming state until the replacement finishes. Usage metadata split across chunks is kept.
+
+```tsx
+import { createStreamingSpec } from "@json-render/nsh";
+
+const stream = createStreamingSpec();
+stream.push('{"op":"add","path":"/root","value":"page"}\n');
+```
+
+Pass `spec={stream.spec()}` to `Renderer`.

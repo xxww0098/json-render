@@ -90,6 +90,7 @@ export const docsNavigation: NavSection[] = [
       { title: "@json-render/vue", href: "/docs/api/vue" },
       { title: "@json-render/svelte", href: "/docs/api/svelte" },
       { title: "@json-render/solid", href: "/docs/api/solid" },
+      { title: "@json-render/nsh", href: "/docs/api/nsh" },
       {
         title: "@json-render/react-three-fiber",
         href: "/docs/api/react-three-fiber",

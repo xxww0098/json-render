@@ -1,0 +1,17 @@
+{
+  "name": "example-nsh",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nsh run",
+    "build": "nsh check",
+    "check-types": "nsh check",
+    "test": "nsh test"
+  },
+  "dependencies": {
+    "@json-render/core": "workspace:*",
+    "@json-render/nsh": "workspace:*",
+    "zod": "^4.3.6"
+  }
+}
